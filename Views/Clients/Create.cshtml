@@ -4,19 +4,5 @@
 <h1>Добавить клиента</h1>
 
 <form method="post" asp-action="Create">
-    <div asp-validation-summary="ModelOnly" role="alert"></div>
-
-    <label asp-for="Name"></label>
-    <input asp-for="Name" autocomplete="name" required />
-    <span asp-validation-for="Name"></span>
-
-    <label asp-for="Phone"></label>
-    <input asp-for="Phone" autocomplete="tel" required />
-    <span asp-validation-for="Phone"></span>
-
-    <label asp-for="Email">Email (необязательно)</label>
-    <input asp-for="Email" autocomplete="email" />
-    <span asp-validation-for="Email"></span>
-
-    <p><button type="submit">Сохранить</button> <a asp-action="Index">Отмена</a></p>
+    <partial name="_ClientFields" model="Model" />
 </form>

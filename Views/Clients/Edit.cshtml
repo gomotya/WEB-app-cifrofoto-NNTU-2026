@@ -1,0 +1,8 @@
+@model Client
+@{ ViewData["Title"] = "Редактировать клиента"; }
+
+<h1>Редактировать клиента</h1>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+    <partial name="_ClientFields" model="Model" />
+</form>
