@@ -14,9 +14,23 @@ public class ClientsController(StudioDb db) : Controller
     private const int SqliteUniqueConstraintError = 2067;
 
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, CancellationToken cancellationToken)
     {
-        var clients = await db.Clients.AsNoTracking()
+        var term = q?.Trim();
+        ViewData["Search"] = term;
+        var query = db.Clients.AsNoTracking();
+        if (!string.IsNullOrEmpty(term))
+        {
+            var connection = (SqliteConnection)db.Database.GetDbConnection();
+            connection.CreateFunction<string, string, bool>("contains_name",
+                (name, fragment) => name.Contains(fragment, StringComparison.OrdinalIgnoreCase),
+                isDeterministic: true);
+            query = db.Clients.FromSqlInterpolated(
+                $"SELECT * FROM Clients WHERE contains_name(Name, {term}) OR instr(Phone, {term}) > 0")
+                .AsNoTracking();
+        }
+
+        var clients = await query
             .OrderBy(client => client.Name)
             .ThenBy(client => client.Id)
             .ToListAsync(cancellationToken);
