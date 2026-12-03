@@ -42,6 +42,32 @@ namespace Cifrofoto.Coursework.Migrations
 
                     b.ToTable("Clients");
                 });
+
+            modelBuilder.Entity("Cifrofoto.Coursework.Models.ServiceCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("ServiceCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Фото на документы"
+                        });
+                });
 #pragma warning restore 612, 618
         }
     }

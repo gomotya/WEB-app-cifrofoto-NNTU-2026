@@ -5,6 +5,7 @@
 @if (User.Identity?.IsAuthenticated == true) {
 <a href="/Staff">Рабочая страница</a>
 <a asp-controller="Clients" asp-action="Index">Клиенты</a>
+<a asp-controller="ServiceCategories" asp-action="Index">Категории услуг</a>
 <form method="post" action="/Account/Logout">@Html.AntiForgeryToken()<button>Выйти</button></form>
 } else { <a href="/Account/Login">Сотрудникам</a> }
 </nav></header><main>@RenderBody()</main>
