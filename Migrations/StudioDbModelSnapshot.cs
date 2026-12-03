@@ -99,6 +99,60 @@ namespace Cifrofoto.Coursework.Migrations
                             Name = "Фото на документы"
                         });
                 });
+
+            modelBuilder.Entity("Cifrofoto.Coursework.Models.StudioService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PriceKopecks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PrintFormatId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ServiceCategoryId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrintFormatId");
+
+                    b.HasIndex("ServiceCategoryId");
+
+                    b.ToTable("Services", t =>
+                        {
+                            t.HasCheckConstraint("CK_Services_NonNegativePrice", "PriceKopecks >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Cifrofoto.Coursework.Models.StudioService", b =>
+                {
+                    b.HasOne("Cifrofoto.Coursework.Models.PrintFormat", "PrintFormat")
+                        .WithMany()
+                        .HasForeignKey("PrintFormatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cifrofoto.Coursework.Models.ServiceCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("ServiceCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("PrintFormat");
+                });
 #pragma warning restore 612, 618
         }
     }
