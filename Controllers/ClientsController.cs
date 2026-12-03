@@ -12,12 +12,12 @@ namespace Cifrofoto.Coursework.Controllers;
 public class ClientsController(StudioDb db) : Controller
 {
     private const int SqliteUniqueConstraintError = 2067;
+    private const int ClientsPerPage = 20;
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? q, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(string? q, int? pageNumber, CancellationToken cancellationToken)
     {
         var term = q?.Trim();
-        ViewData["Search"] = term;
         var query = db.Clients.AsNoTracking();
         if (!string.IsNullOrEmpty(term))
         {
@@ -32,12 +32,17 @@ public class ClientsController(StudioDb db) : Controller
                 .AsNoTracking();
         }
 
+        var totalClients = await query.CountAsync(cancellationToken);
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalClients / (double)ClientsPerPage));
+        var currentPage = Math.Clamp(pageNumber ?? 1, 1, totalPages);
         var clients = await query
             .OrderBy(client => client.Name)
             .ThenBy(client => client.Id)
+            .Skip((currentPage - 1) * ClientsPerPage)
+            .Take(ClientsPerPage)
             .ToListAsync(cancellationToken);
 
-        return View(clients);
+        return View(new ClientListPage(clients, term, currentPage, totalPages));
     }
 
     [HttpGet]

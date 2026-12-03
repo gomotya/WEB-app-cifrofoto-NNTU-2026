@@ -1,7 +1,7 @@
-@model IReadOnlyList<Client>
+@model ClientListPage
 @{
     ViewData["Title"] = "Клиенты";
-    var search = ViewData["Search"] as string;
+    var search = Model.Search;
 }
 
 <h1>Клиенты</h1>
@@ -18,7 +18,7 @@
 </form>
 <p><a class="button" asp-action="Create">Добавить клиента</a></p>
 
-@if (Model.Count == 0)
+@if (Model.Clients.Count == 0)
 {
     <p>@(string.IsNullOrEmpty(search) ? "Клиентов пока нет." : "По вашему запросу клиентов не найдено.")</p>
 }
@@ -29,7 +29,7 @@ else
             <tr><th scope="col">ФИО</th><th scope="col">Телефон</th><th scope="col">Email</th><th scope="col">Действия</th></tr>
         </thead>
         <tbody>
-        @foreach (var client in Model)
+        @foreach (var client in Model.Clients)
         {
             <tr>
                 <td>@client.Name</td><td>@client.Phone</td><td>@(client.Email ?? "—")</td>
@@ -38,4 +38,19 @@ else
         }
         </tbody>
     </table>
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Страницы списка клиентов">
+        @if (Model.PageNumber > 1)
+        {
+            <a asp-action="Index" asp-route-q="@search" asp-route-pageNumber="@(Model.PageNumber - 1)">Назад</a>
+        }
+        <span>Страница @Model.PageNumber из @Model.TotalPages</span>
+        @if (Model.PageNumber < Model.TotalPages)
+        {
+            <a asp-action="Index" asp-route-q="@search" asp-route-pageNumber="@(Model.PageNumber + 1)">Далее</a>
+        }
+    </nav>
 }
