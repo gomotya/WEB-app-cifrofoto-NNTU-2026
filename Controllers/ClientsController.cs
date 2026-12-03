@@ -25,8 +25,10 @@ public class ClientsController(StudioDb db) : Controller
             connection.CreateFunction<string, string, bool>("contains_name",
                 (name, fragment) => name.Contains(fragment, StringComparison.OrdinalIgnoreCase),
                 isDeterministic: true);
+            connection.CreateFunction<string, string>("phone_search_key", PhoneNumber.SearchKey, isDeterministic: true);
+            var phoneTerm = PhoneNumber.SearchKey(term);
             query = db.Clients.FromSqlInterpolated(
-                $"SELECT * FROM Clients WHERE contains_name(Name, {term}) OR instr(Phone, {term}) > 0")
+                $"SELECT * FROM Clients WHERE contains_name(Name, {term}) OR instr(Phone, {term}) > 0 OR ({phoneTerm} <> '' AND instr(phone_search_key(Phone), {phoneTerm}) > 0)")
                 .AsNoTracking();
         }
 
@@ -84,8 +86,16 @@ public class ClientsController(StudioDb db) : Controller
     private async Task<IActionResult> SaveClient(Client client, CancellationToken cancellationToken)
     {
         client.Name = client.Name.Trim();
-        client.Phone = client.Phone.Trim();
+        client.Phone = PhoneNumber.Normalize(client.Phone);
         client.Email = client.Email?.Trim();
+
+        var connection = (SqliteConnection)db.Database.GetDbConnection();
+        connection.CreateFunction<string, string>("normalize_phone", PhoneNumber.Normalize, isDeterministic: true);
+        var duplicate = await db.Clients.FromSqlInterpolated(
+            $"SELECT * FROM Clients WHERE Id <> {client.Id} AND normalize_phone(Phone) = {client.Phone}")
+            .AnyAsync(cancellationToken);
+        if (duplicate)
+            return DuplicatePhone(client);
 
         try
         {
@@ -98,10 +108,15 @@ public class ClientsController(StudioDb db) : Controller
         catch (DbUpdateException exception) when (
             exception.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueConstraintError })
         {
-            ModelState.AddModelError(nameof(Client.Phone), "Клиент с таким телефоном уже есть.");
-            return View(client);
+            return DuplicatePhone(client);
         }
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private IActionResult DuplicatePhone(Client client)
+    {
+        ModelState.AddModelError(nameof(Client.Phone), "Клиент с таким телефоном уже есть.");
+        return View(client);
     }
 }
