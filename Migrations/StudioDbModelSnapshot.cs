@@ -43,6 +43,37 @@ namespace Cifrofoto.Coursework.Migrations
                     b.ToTable("Clients");
                 });
 
+            modelBuilder.Entity("Cifrofoto.Coursework.Models.PrintFormat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HeightMm")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("WidthMm")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WidthMm", "HeightMm")
+                        .IsUnique();
+
+                    b.ToTable("PrintFormats", t =>
+                        {
+                            t.HasCheckConstraint("CK_PrintFormats_PositiveDimensions", "WidthMm > 0 AND HeightMm > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            HeightMm = 45,
+                            WidthMm = 35
+                        });
+                });
+
             modelBuilder.Entity("Cifrofoto.Coursework.Models.ServiceCategory", b =>
                 {
                     b.Property<int>("Id")
